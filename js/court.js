@@ -1,4 +1,4 @@
-/* Court renderer: a broadcast-angle court in a synthwave night (striped sun, mountains, neon grid),
+/* Court renderer: a broadcast-angle court in a high-school gym (block wall, high windows, rafters),
    animated "Pixel Baller" sprites (CC-BY 4.0, Eric Lamb), particles and callouts.
    match.js decides WHAT happens; this file decides how it looks. */
 (function (FC) {
@@ -8,7 +8,7 @@
   // zoom 1 = the close broadcast view used in games (court wider than the screen, camera pans); the title uses a wider shot
   let FAR_HW = 470, NEAR_HW = 700;
   const setZoom = z => { FAR_HW = 470 * z; NEAR_HW = 700 * z; };
-  const PINK = '#ff2ea6', CYAN = '#2de2ff', SUN1 = '#ffd34e', SUN2 = '#ff7a3d';
+  const PINK = '#ff2ea6', CYAN = '#2de2ff';
   const font = (px, fam) => `${Math.round(px * 0.62)}px ${fam || "'Press Start 2P', monospace"}`; // pixel face runs wide, so sizes scale down
 
   // Court feet (x 0..84 along the length, y 0..50 from the far sideline, z = height) -> screen.
@@ -84,30 +84,41 @@
     }
   }
 
-  // ----- Synthwave backdrop -----
+  // ----- High-school gym backdrop: block wall, high windows on the night, rafters, school-colour stripe -----
   function drawSky(c, t, still, contrast, pan) {
     if (contrast) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); return; }
-    const g = c.createLinearGradient(0, 0, 0, HORIZON);
-    g.addColorStop(0, '#0d0221'); g.addColorStop(0.6, '#2b0a4f'); g.addColorStop(1, '#7a1d73');
-    c.fillStyle = g; c.fillRect(0, 0, W, HORIZON);
-    for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${0.3 + (i % 3) * 0.2})`; c.fillRect((i * 197) % W, (i * 53) % (HORIZON - 70), 2, 2); }
-    const sy = HORIZON - 10, r = 96; // striped sun
-    c.save(); c.translate(-(pan || 0) * 0.15, 0); c.beginPath(); c.arc(CX, sy, r, Math.PI, 0); c.clip();
-    const sg = c.createLinearGradient(0, sy - r, 0, sy); sg.addColorStop(0, SUN1); sg.addColorStop(0.55, SUN2); sg.addColorStop(1, PINK);
-    c.fillStyle = sg; c.fillRect(CX - r, sy - r, r * 2, r);
-    c.fillStyle = '#2b0a4f'; for (let k = 0; k < 6; k++) c.fillRect(CX - r, sy - 46 + k * 9, r * 2, 2 + k * 0.9);
+    c.fillStyle = '#1b1446'; c.fillRect(0, 0, W, HORIZON);
+    c.save(); c.translate(-(pan || 0) * 0.3, 0);
+    const L = -260, R = W + 260;
+    // painted cinder block: staggered rows with mortar lines
+    c.fillStyle = '#0f0b30';
+    for (let y = 26, r = 0; y < HORIZON; y += 14, r++) {
+      c.fillRect(L, y, R - L, 2);
+      for (let x = L + (r % 2) * 22; x < R; x += 44) c.fillRect(x, y, 2, 14);
+    }
+    // high windows: night sky, mullions, a few stars
+    for (const wx of [-170, 270, 690, 1130]) {
+      c.fillStyle = '#070a24'; c.fillRect(wx - 6, 44, 132, 78);
+      c.fillStyle = '#16245e'; c.fillRect(wx, 50, 120, 66);
+      c.fillStyle = '#2a3c86'; c.fillRect(wx, 50, 120, 10);
+      c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) c.fillRect(wx + 8 + ((i * 47 + wx) % 104), 62 + ((i * 29) % 46), 2, 2);
+      c.fillStyle = '#070a24'; c.fillRect(wx + 38, 50, 4, 66); c.fillRect(wx + 78, 50, 4, 66); c.fillRect(wx, 81, 120, 4);
+      c.fillStyle = '#4d66e0'; c.fillRect(wx - 6, 122, 132, 4);
+    }
+    // school-colour stripe painted along the wall, then the padded lower wall
+    c.fillStyle = PINK; c.fillRect(L, 140, R - L, 8);
+    c.fillStyle = CYAN; c.fillRect(L, 152, R - L, 4);
+    c.fillStyle = '#120d36'; c.fillRect(L, 160, R - L, HORIZON - 160);
+    // rafters: steel trusses and caged lamps
+    c.fillStyle = '#05061a'; c.fillRect(L, 0, R - L, 22);
+    c.strokeStyle = '#2a2f6a'; c.lineWidth = 2; c.beginPath();
+    for (let x = L; x < R; x += 48) { c.moveTo(x, 4); c.lineTo(x + 24, 20); c.lineTo(x + 48, 4); }
+    c.moveTo(L, 4); c.lineTo(R, 4); c.moveTo(L, 20); c.lineTo(R, 20); c.stroke();
+    for (let x = L + 60; x < R; x += 180) { c.fillStyle = '#2a2f6a'; c.fillRect(x - 1, 20, 2, 8); c.fillStyle = '#ffe9a8'; c.fillRect(x - 8, 28, 16, 5); }
     c.restore();
-    c.save(); c.translate(-(pan || 0) * 0.25, 0);
-    c.fillStyle = '#1a0636'; c.strokeStyle = PINK; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-80, HORIZON);
-    [[-80, 130], [0, 150], [70, 120], [140, 150], [210, 105], [300, 160], [360, 140], [600, 150], [660, 110], [730, 145], [820, 100], [900, 140], [960, 125], [1040, 145]].forEach(([x, y]) => c.lineTo(x, y));
-    c.lineTo(1040, HORIZON); c.closePath(); c.fill(); c.stroke(); c.restore();
-    c.fillStyle = '#12002a'; c.fillRect(0, HORIZON, W, H - HORIZON);
-    c.strokeStyle = 'rgba(255,46,166,.55)'; c.lineWidth = 1; c.beginPath();
-    for (let i = -14; i <= 14; i++) { c.moveTo(CX + i * 18, HORIZON); c.lineTo(CX + i * 150, H); }
-    const off = still ? 0 : (t * 0.35) % 1;
-    for (let k = 0; k < 16; k++) { const y = HORIZON + Math.pow((k + off) / 16, 2.2) * (H - HORIZON); c.moveTo(0, y); c.lineTo(W, y); }
-    c.stroke();
-    c.strokeStyle = CYAN; c.lineWidth = 2; c.beginPath(); c.moveTo(0, HORIZON); c.lineTo(W, HORIZON); c.stroke();
+    // floor beyond the court: dark varnished boards
+    c.fillStyle = '#2a1a2e'; c.fillRect(0, HORIZON, W, H - HORIZON);
+    c.fillStyle = '#21142a'; for (let y = HORIZON + 6, k = 0; y < H; y += 6 + k++) c.fillRect(0, y, W, 2);
   }
 
   function poly(c, pts) { c.beginPath(); pts.forEach(([x, y, z], i) => { const p = proj(x, y, z); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); }
@@ -238,7 +249,7 @@
     }
   }
 
-  // Title-screen attract mode: two teams knock the ball around under the sunset.
+  // Title-screen attract mode: two teams knock the ball around in the gym.
   function attract(canvas, uniform) {
     const c = canvas.getContext('2d'), still = document.documentElement.classList.contains('still');
     setZoom(0.68);

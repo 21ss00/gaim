@@ -1,9 +1,10 @@
 # Design: 16-bit cartridge menus
 
-The game's screens look like the menus of a 90s console sports game. The animated court (synthwave sky, Pixel Baller sprites) is the "game"; every other screen is its cartridge menu. Tokens live at the top of `css/style.css`.
+The game's screens look like the menus of a 90s console sports game. The animated court (a high-school gym: block wall, high windows, rafters; Pixel Baller sprites) is the "game"; every other screen is its cartridge menu. Tokens live at the top of `css/style.css`.
 
 ## World
-- **Ground:** deep navy `--night` with a 2px dither tile that drifts one tile at a time. Reduced-motion stops it.
+- **Ground:** a painted cinder-block gym wall tile on deep navy `--night`, the same wall as the court backdrop.
+- **Match layout:** your team (on the floor, play-by-play) on the left; the court in the middle with pause, speed, skip and timeout under it; coaching (decisions, plays, tactics) on the right.
 - **Windows:** the one container. Navy fill `--panel`, a 2px `--outline`, a 2px inset bevel (light top-left `--bevel-hi`, dark bottom-right `--bevel-lo`), and notched pixel corners (`--notch` clip-path). A window's `h2` becomes its title bar: a dark strip with gold pixel lettering.
 - **Signature move:** a blinking gold pixel-arrow cursor (`UI.cursor()`) marks whatever is selected or focused. It appears on title menu items, tabs, event and halftime choices, and selected options.
 

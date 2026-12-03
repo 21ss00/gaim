@@ -178,7 +178,7 @@
       <ul><li>Player sprites: <b>“Pixel Baller” by Eric Lamb (ericlambdev)</b>, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used as-is; portraits are crops of the same sheets.</li>
       <li>Icons: <b>1-Bit Pack</b> by Kenney (kenney.nl), CC0.</li>
       <li>Fonts: <b>Press Start 2P</b> (CodeMan38) and <b>Pixelify Sans</b> (Stefie Justprince), SIL Open Font License 1.1.</li>
-      <li>Court, synthwave sky, crowd, effects and logo: drawn in code (Canvas).</li>
+      <li>Court, gym backdrop, crowd, effects and logo: drawn in code (Canvas).</li>
       <li>Music and sound effects: synthesized live with the Web Audio API.</li>
       <li>All schools, players and sponsors are fictional. Any resemblance is coincidence.</li></ul>
       <p class="muted">See README.md for full sources and tool notes.</p></div>`, 'credits');

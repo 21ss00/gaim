@@ -47,20 +47,24 @@
       </div>
       <div class="mom" aria-hidden="true"><span>${esc(o.name)} run</span><div class="mom-bar"><i id="mom"></i></div><span>Your run</span></div>
       <div class="match-grid">
-        <div class="court-wrap"><canvas id="court" width="${W}" height="${H}" role="img" aria-label="Animated court. Play-by-play text is listed beside the court."></canvas></div>
-        <aside class="side">
-          <div id="ov" class="overlay" role="region" aria-label="Coach decision" hidden></div>
-          <div class="row ctl">
+        <aside class="side side-l" aria-label="Your team">
+          <section><h2 class="small-h">On the floor</h2><ul class="oncourt" id="oncourt"></ul></section>
+          <section><h2 class="small-h">Play-by-play</h2><ol class="pbp" id="pbp" aria-label="Play by play"></ol></section>
+        </aside>
+        <div class="center">
+          <div class="court-wrap"><canvas id="court" width="${W}" height="${H}" role="img" aria-label="Animated court. Play-by-play text is listed beside the court."></canvas></div>
+          <div class="row ctl" role="group" aria-label="Game controls">
             <button data-act="mpause" id="b-pause" aria-keyshortcuts="Space">Pause</button>
             <div class="seg" role="group" aria-label="Game speed">${SPEEDS.map((v, i) => `<button data-act="mspeed" data-arg="${v}" aria-pressed="${v === M.speed}" aria-keyshortcuts="${i + 1}">${v}x</button>`).join('')}</div>
             <button data-act="mskip" aria-keyshortcuts="S">Skip</button>
+            <button class="primary timeout" data-act="mtimeout" id="b-to" aria-keyshortcuts="T">Timeout <small id="to-left">(3 left)</small></button>
           </div>
-          <button class="primary timeout" data-act="mtimeout" id="b-to" aria-keyshortcuts="T">Timeout <small id="to-left">(3 left)</small></button>
+        </div>
+        <aside class="side side-r" aria-label="Coaching">
+          <div id="ov" class="overlay" role="region" aria-label="Coach decision" hidden></div>
           <section><h2 class="small-h">Call a play <small>(each once per quarter)</small></h2>
             <div class="plays" id="plays">${Object.entries(FC.Sim.PLAYS).filter(([k]) => !g.allowed || g.allowed.includes(k)).map(([k, p]) => `<button class="small" data-act="mcall" data-arg="${k}" title="${esc(p.tip)}">${p.name}</button>`).join('')}</div></section>
           <div id="mtactics">${UI.tacticsHtml(g.tactic)}</div>
-          <section><h2 class="small-h">On the floor</h2><ul class="oncourt" id="oncourt"></ul></section>
-          <section><h2 class="small-h">Play-by-play</h2><ol class="pbp" id="pbp" aria-label="Play by play"></ol></section>
         </aside>
       </div>
     </div>`, 'match');

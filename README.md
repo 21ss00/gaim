@@ -61,7 +61,7 @@ Developer check: `node tests/sim.test.js` runs the headless logic tests.
 | `events.js` | Event cards, each with conditions, setup and choices that change the game state |
 | `ui.js`, `hub.js`, `gameday.js` | Screens, rendered from the state. One click handler routes every button |
 | `match.js` | Animation loop. It turns each engine event into player movement, a ball pass, a shot arc and effects |
-| `court.js` | Renderer: perspective projection, synthwave sky, sprite animation, crowd, particles, callouts, title attract mode |
+| `court.js` | Renderer: perspective projection, high-school gym backdrop, sprite animation, crowd, particles, callouts, title attract mode |
 | `choreo.js` | Possession choreography: turns each engine result into a played-out possession (bring the ball up, passes, drive or pull-up, shot, rebound, steals into breakaways, dunks, free throws) |
 | `team.js` / `teamui.js` | Recruiting Points, free agents, playbook unlocks and game plan, roster actions, team customization (logic / screens) |
 | `activities.js` | The Coach's Agenda: 18 weekly activities, 3 picks per week |
@@ -79,7 +79,7 @@ Developer check: `node tests/sim.test.js` runs the headless logic tests.
 
 ## Graphics and audio
 
-- **Style**: synthwave night. A purple sky, a striped sunset sun, neon mountains and a moving pink grid floor surround a broadcast-angle court. Hot pink means your team and cyan means the opponent, everywhere. A sunset-stripe line trims the top bar and panels.
+- **Style**: 16-bit cartridge menus over a painted cinder-block gym wall. The court sits in a high-school gym (block wall, high windows on the night, rafters, a pink and cyan school stripe). Hot pink means your team and cyan means the opponent, everywhere.
 - **Fonts**: Press Start 2P for titles, tabs, buttons, figures and court lettering, and Pixelify Sans for reading text. Both are bundled so they work offline. A "Plain" reading font in Settings swaps reading text to the system sans.
 - **Design system**: "16-bit cartridge menus", documented in `DESIGN.md`. Every screen outside the court is a 90s console sports game's menu: bevelled navy windows with notched pixel corners and title bars, gold for the action and the selection, a 2px dither backdrop, and a blinking gold arrow cursor that marks whatever is selected. Tokens are at the top of `css/style.css`.
 - **Sprites**: players are the hand-pixeled **Pixel Baller** pack by Eric Lamb: 7 animations (dribble, jump shot, run, run-dribble, defense, pass, idle), 6 real uniforms and 3 skin tones. Your team color is one of the 6 uniforms. The game picks which animation each player shows from what the engine says is happening: the ball handler dribbles, the shooter rises into a jump shot, defenders slide, the passer passes. Players are drawn back-to-front by depth with nearest-neighbor scaling, so the pixels stay crisp. Roster portraits are crops of the same sheets.
