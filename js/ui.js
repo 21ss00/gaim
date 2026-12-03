@@ -14,13 +14,14 @@
 
   // ----- Preferences (accessibility) -----
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  UI.prefs = Object.assign({ scale: 1, contrast: false, motion: !reduce, volume: 0.6, music: true, announce: false, speed: 1 },
+  UI.prefs = Object.assign({ scale: 1, contrast: false, motion: !reduce, volume: 0.6, music: true, announce: false, speed: 1, font: 'pixel' },
     JSON.parse(localStorage.getItem(PREFS) || '{}'));
   function applyPrefs() {
     const p = UI.prefs, root = document.documentElement;
     root.style.setProperty('--scale', p.scale);
     root.classList.toggle('contrast', p.contrast);
     root.classList.toggle('still', !p.motion);
+    root.classList.toggle('plain-font', p.font === 'plain');
     FC.Audio.setVolume(p.volume); FC.Audio.setMusic(p.music);
     localStorage.setItem(PREFS, JSON.stringify(p));
   }
@@ -70,6 +71,8 @@
     const src = FC.Court.sheetSrc(u, FC.Court.skinOf(p.look));
     return `<span class="avatar px" aria-hidden="true" style="width:${S}px;height:${S}px;background-image:url('${src}');background-size:${720 * k}px ${980 * k}px;background-position:${-12 * k}px ${-(840 + 26) * k}px">${p.num !== '' && p.num != null ? `<b>${p.num}</b>` : ''}</span>`;
   };
+  UI.icon = (name, cls) => `<i class="ic ic-${name}${cls ? ' ' + cls : ''}" aria-hidden="true"></i>`;
+  UI.cursor = () => '<i class="ic ic-right cursor" aria-hidden="true"></i>';
   UI.ball = cls => `<svg class="ball ${cls || ''}" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#e07a2c" stroke="#1a1a1a" stroke-width="1.6"/><path d="M2 16h28M16 2v28M6 6c6 6 6 14 0 20M26 6c-6 6-6 14 0 20" fill="none" stroke="#1a1a1a" stroke-width="1.6"/></svg>`;
   UI.seg = (name, opts, value, label) => `<div class="field"><span class="label" id="lbl-${name}">${label}</span>
     <div class="seg" role="group" aria-labelledby="lbl-${name}">${opts.map(([v, t, tip]) =>
@@ -81,19 +84,19 @@
     const save = UI.load(), cont = save && !save.ending;
     UI.render(`<div class="title-wrap">
       <div class="title-card">
-        <h1 class="logo">Full Court</h1>
-        <p class="sub">Road to State</p>
+        <h1 class="logo" aria-label="Full Court"><span>Full</span><span>Court</span></h1>
+        <p class="sub">${UI.icon('trophy')} Road to State</p>
         <p class="lead">Run a high school team for one season. Recruit, practice, call the plays, and try to win state.</p>
         <nav class="menu" aria-label="Main menu">
-          ${cont ? `<button data-act="continue" autofocus>Continue <small>${esc(save.school)} · ${save.wins}-${save.losses}</small></button>` : ''}
-          <button data-act="newgame" ${cont ? '' : 'autofocus'}>New season</button>
-          <button data-act="rules">How to play</button>
-          <button data-act="settings">Settings</button>
-          <button data-act="credits">Credits</button>
+          ${cont ? `<button data-act="continue" autofocus>${UI.cursor()}<span>Continue</span><small>${esc(save.school)} · ${save.wins}-${save.losses}</small></button>` : ''}
+          <button data-act="newgame" ${cont ? '' : 'autofocus'}>${UI.cursor()}<span>New season</span></button>
+          <button data-act="rules">${UI.cursor()}<span>How to play</span></button>
+          <button data-act="settings">${UI.cursor()}<span>Settings</span></button>
+          <button data-act="credits">${UI.cursor()}<span>Credits</span></button>
         </nav>
         <p class="hint"><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to pick. Mouse and touch work too.</p>
       </div>
-      <div class="court-frame"><canvas class="attract" width="960" height="600" aria-hidden="true"></canvas></div>
+      <div class="court-frame win"><p class="win-title">Live from the gym</p><canvas class="attract" width="960" height="600" aria-hidden="true"></canvas></div>
     </div>`, 'title');
     FC.Court.attract(app.querySelector('.attract'), draft.uniform);
     if (UI.prefs.music) FC.Audio.startMusic();
@@ -150,6 +153,7 @@
       ${UI.seg('volume', [['0', 'Off'], ['0.3', 'Low'], ['0.6', 'Medium'], ['1', 'High']], String(p.volume), 'Sound volume')}
       ${UI.seg('music', [['true', 'On'], ['false', 'Off']], String(p.music), 'Title music')}
       ${UI.seg('speed', [['0.5', '0.5x'], ['1', '1x'], ['2', '2x'], ['4', '4x']], String(p.speed), 'Default game speed')}
+      ${UI.seg('font', [['pixel', 'Pixel'], ['plain', 'Plain (easier to read)']], p.font, 'Reading font')}
       ${UI.seg('announce', [['false', 'Key moments'], ['true', 'Every play']], String(p.announce), 'Screen reader play-by-play')}
       <p class="muted small">Colors are picked to work for red-green color blindness, and every color cue also has a symbol or a word.</p>
       <button data-act="back" class="primary">Done</button></div>`, 'settings');
@@ -172,7 +176,8 @@
     UI.render(`<div class="page narrow"><button class="link" data-act="back">← Back</button><h1>Credits</h1>
       <p>Made with HTML, CSS and plain JavaScript. No engine, no libraries, no internet needed.</p>
       <ul><li>Player sprites: <b>“Pixel Baller” by Eric Lamb (ericlambdev)</b>, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used as-is; portraits are crops of the same sheets.</li>
-      <li>Fonts: <b>Bungee</b> (David Jonathan Ross), <b>Press Start 2P</b> (CodeMan38) and <b>Monoton</b> (Vernon Adams), SIL Open Font License 1.1.</li>
+      <li>Icons: <b>1-Bit Pack</b> by Kenney (kenney.nl), CC0.</li>
+      <li>Fonts: <b>Press Start 2P</b> (CodeMan38) and <b>Pixelify Sans</b> (Stefie Justprince), SIL Open Font License 1.1.</li>
       <li>Court, synthwave sky, crowd, effects and logo: drawn in code (Canvas).</li>
       <li>Music and sound effects: synthesized live with the Web Audio API.</li>
       <li>All schools, players and sponsors are fictional. Any resemblance is coincidence.</li></ul>

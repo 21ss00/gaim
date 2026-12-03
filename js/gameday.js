@@ -23,7 +23,7 @@
     UI.render(`${UI.topbar(s)}<div class="page narrow">
       <article class="board event" aria-labelledby="ev-t">
         <h1 id="ev-t">${e.title}</h1><p class="meta">Off the court · ${s.phase === 'playoffs' ? 'Playoffs' : 'Week ' + s.week}</p><p class="lead">${esc(e.text(s, ev.ctx))}</p>
-        <div class="menu choices">${e.choices.map((c, i) => `<button data-act="choose" data-arg="${i}" ${i === 0 ? 'autofocus' : ''}>
+        <div class="menu choices">${e.choices.map((c, i) => `<button data-act="choose" data-arg="${i}" ${i === 0 ? 'autofocus' : ''}>${UI.cursor()}
           <b>${c.label}</b><small>${c.hint}</small></button>`).join('')}</div>
       </article></div>`, 'event');
     UI.pendingEvent = ev;

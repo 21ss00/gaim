@@ -9,7 +9,7 @@
   let FAR_HW = 470, NEAR_HW = 700;
   const setZoom = z => { FAR_HW = 470 * z; NEAR_HW = 700 * z; };
   const PINK = '#ff2ea6', CYAN = '#2de2ff', SUN1 = '#ffd34e', SUN2 = '#ff7a3d';
-  const font = (px, fam) => `${px}px ${fam || "Bungee, Impact, sans-serif"}`;
+  const font = (px, fam) => `${Math.round(px * 0.62)}px ${fam || "'Press Start 2P', monospace"}`; // pixel face runs wide, so sizes scale down
 
   // Court feet (x 0..84 along the length, y 0..50 from the far sideline, z = height) -> screen.
   function proj(x, y, z) {
@@ -190,10 +190,10 @@
     c.fillStyle = value == null ? '#4a1e7e' : value <= 5 ? '#ff5a3d' : '#ffb347'; c.fillText(value == null ? '--' : String(value), x, y + 1);
   }
 
-  // Neon sign over the stands (school name in Monoton).
+  // Neon sign over the stands (school name in the pixel face).
   function sign(c, text, t, still) {
     const on = still || Math.sin(t * 1.3) > -0.97;
-    c.save(); c.font = font(26, "Monoton, Bungee, cursive"); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.save(); c.font = font(30); c.textAlign = 'center'; c.textBaseline = 'middle';
     if (on) { c.shadowColor = PINK; c.shadowBlur = 20; }
     c.fillStyle = on ? '#ffe6f6' : '#7a3a66'; c.fillText(String(text).toUpperCase(), CX, 34);
     c.restore();

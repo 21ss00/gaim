@@ -170,9 +170,9 @@
         const lead = g.us - g.them;
         return overlay(`<h2>Halftime: ${g.us}\u2013${g.them}</h2><p>${lead > 0 ? `Up ${lead}.` : lead < 0 ? `Down ${-lead}.` : 'All tied.'} What do you tell the team?</p>
           <div class="menu choices">
-            <button data-act="mspeech" data-arg="fire" autofocus><b>Fire them up</b><small>Big momentum swing when you\u2019re behind. Can backfire with a big lead.</small></button>
-            <button data-act="mspeech" data-arg="calm"><b>Stay calm, rest up</b><small>Everyone recovers energy.</small></button>
-            <button data-act="mspeech" data-arg="tactical"><b>Whiteboard adjustments</b><small>Strong if your tactics counter their style.</small></button></div>`);
+            <button data-act="mspeech" data-arg="fire" autofocus>${UI.cursor()}<b>Fire them up</b><small>Big momentum swing when you\u2019re behind. Can backfire with a big lead.</small></button>
+            <button data-act="mspeech" data-arg="calm">${UI.cursor()}<b>Stay calm, rest up</b><small>Everyone recovers energy.</small></button>
+            <button data-act="mspeech" data-arg="tactical">${UI.cursor()}<b>Whiteboard adjustments</b><small>Strong if your tactics counter their style.</small></button></div>`);
       }
       return overlay(`<h2>${ev.text}</h2><p>${esc(UI.s.school)} ${g.us}, ${esc(M.o.name)} ${g.them}. Your play calls reset each quarter.</p><button class="primary" data-act="mresume" autofocus>Continue</button>`);
     }

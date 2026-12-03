@@ -9,11 +9,11 @@
     return `<header class="topbar" style="--team:${s.color}">
       <div class="crest">${UI.ball()}<div><b>${esc(s.school)} ${esc(s.mascot)}</b><small>${label}</small></div></div>
       <dl class="stats">
-        <div><dt>Record</dt><dd>${s.wins}-${s.losses}${s.playoffWins ? ` <small>(${s.playoffWins}-0 PO)</small>` : ''}</dd></div>
-        <div><dt>Budget</dt><dd class="${s.budget < 0 ? 'down' : ''}">${money(s.budget)}</dd></div>
-        <div><dt>Morale</dt><dd><span class="meter" role="meter" aria-valuenow="${Math.round(s.morale)}" aria-valuemin="0" aria-valuemax="100" aria-label="Team morale"><i style="width:${s.morale}%"></i></span> ${Math.round(s.morale)} <small>${mood}</small></dd></div>
-        <div><dt>Hype</dt><dd>${Math.round(s.hype)}</dd></div>
-        ${s.rp != null ? `<div><dt>RP</dt><dd>${s.rp}</dd></div>` : ''}
+        <div><dt>${UI.icon('trophy')}Record</dt><dd>${s.wins}-${s.losses}${s.playoffWins ? ` <small>(${s.playoffWins}-0 PO)</small>` : ''}</dd></div>
+        <div><dt>${UI.icon('dollar')}Budget</dt><dd class="${s.budget < 0 ? 'down' : ''}">${money(s.budget)}</dd></div>
+        <div><dt>${UI.icon('heart')}Morale</dt><dd><span class="meter" role="meter" aria-valuenow="${Math.round(s.morale)}" aria-valuemin="0" aria-valuemax="100" aria-label="Team morale"><i style="width:${s.morale}%"></i></span> ${Math.round(s.morale)} <small>${mood}</small></dd></div>
+        <div><dt>${UI.icon('star')}Hype</dt><dd>${Math.round(s.hype)}</dd></div>
+        ${s.rp != null ? `<div><dt>${UI.icon('key')}RP</dt><dd>${s.rp}</dd></div>` : ''}
       </dl>
       <button class="icon" data-act="settings" aria-label="Settings" title="Settings">⚙</button>
     </header>`;
@@ -64,8 +64,8 @@
   A.startseason = () => { if (S.startSeason(UI.s)) { FC.Audio.play('whistle'); UI.tab = 'overview'; A.hub(); } };
 
   // ----- Hub -----
-  const TABS = [['overview', 'Overview'], ['agenda', 'Agenda'], ['roster', 'Roster'], ['freeagents', 'Free Agents'], ['playbook', 'Playbook'], ['practice', 'Practice'],
-    ['team', 'Team'], ['facilities', 'Facilities'], ['schedule', 'Schedule'], ['help', 'How to Play']];
+  const TABS = [['overview', 'Overview', 'home'], ['agenda', 'Agenda', 'scroll'], ['roster', 'Roster', 'team'], ['freeagents', 'Free agents', 'person'], ['playbook', 'Playbook', 'knight'],
+    ['practice', 'Practice', 'rocket'], ['team', 'Team', 'shield'], ['facilities', 'Facilities', 'building'], ['schedule', 'Schedule', 'list'], ['help', 'How to play', 'help']];
   UI.tab = 'overview';
   A.tab = t => { UI.tab = t; A.hub(); };
   A.hub = () => {
@@ -74,11 +74,11 @@
     UI.save();
     const body = Object.assign({ overview, agenda, practice, facilities, schedule, help: UI.rulesHtml }, UI.teamTabs)[UI.tab](s);
     UI.render(`${UI.topbar(s)}<div class="page hub">
-      <nav class="tabs" role="tablist" aria-label="Team management">${TABS.map(([k, t], i) =>
-        `<button role="tab" aria-selected="${k === UI.tab}" data-act="tab" data-arg="${k}" title="Shortcut: ${(i + 1) % 10}" aria-keyshortcuts="${(i + 1) % 10}">${t}</button>`).join('')}</nav>
+      <nav class="tabs" role="tablist" aria-label="Team management">${TABS.map(([k, t, ic], i) =>
+        `<button role="tab" aria-selected="${k === UI.tab}" data-act="tab" data-arg="${k}" title="Shortcut: ${(i + 1) % 10}" aria-keyshortcuts="${(i + 1) % 10}">${UI.icon(ic)}<span>${t}</span></button>`).join('')}</nav>
       <h1 class="sr-only">${TABS.find(t => t[0] === UI.tab)[1]}</h1>
       <div class="tabpanel" role="tabpanel">${body}</div>
-      <div class="sticky-cta"><span>${weekHint(s)}</span><button class="primary big" data-act="startweek" ${UI.tab === 'overview' ? 'autofocus' : ''}>${s.phase === 'playoffs' ? 'Start playoff week' : `Start week ${s.week}`}</button></div>
+      <div class="sticky-cta"><span>${weekHint(s)}</span><button class="primary big" data-act="startweek" ${UI.tab === 'overview' ? 'autofocus' : ''}>${s.phase === 'playoffs' ? 'Start playoff week' : `Start week ${s.week}`}${UI.icon('right')}</button></div>
     </div>`, 'hub');
     UI.segHandler = (k, v) => { if (k !== 'intensity') return false; s.plan.intensity = v; A.hub(); return true; };
     UI.onKey = e => { if (e.target.matches('input') || !/^[0-9]$/.test(e.key)) return; const n = e.key === '0' ? 10 : Number(e.key); if (n <= TABS.length) A.tab(TABS[n - 1][0]); };
@@ -122,7 +122,7 @@
           <div class="vs-style"><span class="vs-label">How they play</span><b>${scouted ? st.label : 'Not scouted yet'}</b>
             <p>${scouted ? esc(st.tip) : 'A scouting report on game day, or filming them from the Agenda, tells you their style and how to beat it.'}</p></div>
         </div>
-        <table class="checklist"><caption>Ready for game day?</caption><tbody>
+        <table class="checklist list"><caption>Ready for game day?</caption><tbody>
           ${check(used >= FC.PRACTICE_BLOCKS, 'Practice plan', `${used} of ${FC.PRACTICE_BLOCKS} blocks`, 'practice')}
           ${check(acts === 0, 'Agenda', `${FC.Activities.PER_WEEK - acts} of ${FC.Activities.PER_WEEK} done`, 'agenda')}
           ${check(lineup === 5, 'Starting five', `${lineup} set`, 'roster')}
