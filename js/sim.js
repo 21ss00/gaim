@@ -239,8 +239,8 @@
       if (lead > 0) { setMom(g, 1 * leaders); return 'Calm and steady. Legs feel fresh.'; }
       return 'Everyone catches their breath. Legs feel fresh.';
     }
-    if (counters(g.tactic, g.opp.style)) { g.boost += 0.02 * leaders; return 'The adjustments make sense. The team buys in.'; }
-    g.boost += 0.008 * leaders; return 'Good whiteboard talk, but the game plan still isn’t countering their style.';
+    // the player only gets the scouting hint, never a verdict on whether the plan counters it
+    g.boost += (counters(g.tactic, g.opp.style) ? 0.02 : 0.008) * leaders; return 'Good whiteboard talk. The team takes the adjustments to the floor.';
   }
 
   function finish(g) {

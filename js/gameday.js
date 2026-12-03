@@ -80,7 +80,7 @@
       <div class="grid2">
         <section class="board next span-7" style="--opp:${o.color}"><h2>Scouting report</h2>
           ${sc ? `<p>Style: <b>${st.label}</b> · Strength <b>${o.rating}</b> (your starters: ${Math.round(FC.mean(starters.map(id => FC.ovr(S.byId(s, id)))))})</p>
-            <p class="tip">${esc(st.tip)}</p>${FC.Sim.counters(s.tactic, o.style) ? '<p class="up">✔ Your current tactics counter this style.</p>' : st.weakTo ? '<p class="warn-text">Your tactics don’t counter them yet.</p>' : ''}`
+            <p class="tip">${esc(st.tip)}</p>`
             : `<p>You don’t know how they play. A report reveals their style, strength and how to beat them.</p>
             <button data-act="scoutopp" ${s.budget < S.reportCost(s) ? 'disabled' : ''}> Buy report · ${money(S.reportCost(s))}</button>`}
           ${s.flags.oppBoost ? '<p class="warn-text small">They’re extra motivated after the trash talk.</p>' : ''}
