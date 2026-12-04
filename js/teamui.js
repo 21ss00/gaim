@@ -77,7 +77,7 @@
     const table = (title, side) => `<table class="list"><thead><tr><th>${title}</th><th>What it does</th><th>Status</th><th></th></tr></thead><tbody>
       ${Object.keys(P).filter(k => P[k].side === side).map(row).join('')}</tbody></table>`;
     return `<div class="sect-head"><h2>Playbook</h2>
-      <p class="meta">Game plan ${sel.length} of ${T.MAX_SELECTED} plays. You call each one once per quarter during games. You have <b>${s.rp} RP</b> for unlocks.</p></div>
+      <p class="meta">Game plan ${sel.length} of ${T.MAX_SELECTED} plays. You call each one twice per quarter during games. You have <b>${s.rp} RP</b> for unlocks.</p></div>
       ${note()}${table('Offense', 'off')}${table('Defense', 'def')}`;
   }
   A.pbunlock = after(k => T.unlock(UI.s, k));

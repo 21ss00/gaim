@@ -129,8 +129,9 @@
       <table class="mini"><tbody>${Object.values(FC.STYLES).filter(x => x.weakTo).map(x => `<tr><th>${x.label}</th><td>${esc(x.tip)}</td></tr>`).join('')}</tbody></table>
       <h3>During games</h3><ul>
         <li>Change tempo, defense, offensive focus and rotation any time. They apply on the next possession.</li>
-        <li><b>Call a play</b> from your game plan, each once per quarter.</li>
+        <li><b>Call a play</b> from your game plan, each twice per quarter.</li>
         <li><kbd>T</kbd> timeout (3 per game): stops the other team’s run and rests your players.</li>
+        <li><kbd>Q</kbd> or <b>Shoot</b>: a quick shot on your next trip. Fewer turnovers, but a rushed look.</li>
         <li><kbd>Space</kbd> pause, <kbd>1</kbd>-<kbd>4</kbd> speed (0.5x to 4x), <kbd>S</kbd> skip to the end.</li>
         <li>At halftime you give a talk. Read the score: fire them up when behind, keep calm when ahead.</li></ul>
       <h3>Endings</h3><p>State Champions, Runner-Up, Final Four, Playoff Exit, Missed Playoffs, or fired (budget or morale). Your <b>Legacy Score</b> also counts player growth, scholarships and grades.</p>

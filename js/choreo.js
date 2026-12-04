@@ -37,8 +37,23 @@
     markAll(M, side);
   }
 
+  // Off-ball offense keeps working during passes and drives: relocate to a new spot, or cut at the rim and pop back out.
+  function roam(M, dt) {
+    const sc = M.script, st = sc && sc.steps[sc.k]; if (!st || !st.roam) return;
+    const side = sc.ev.side, h = M.ball.holder, f = M.ball.flight, hx = hoopX(side), dir = dirOf(side);
+    M.dots[side].forEach((d, i) => {
+      if ((h && h.side === side && h.i === i) || d.pose || (f && f.toDot === d)) return;
+      if (Math.hypot(d.tx - d.x, d.ty - d.y) > 0.4) return;
+      d.idle = (d.idle || 0) + dt; if (d.idle < (d.wait || 0.5)) return;
+      d.idle = 0; d.wait = rnd(0.3, 0.9); d.speed = RUN * rnd(0.75, 1);
+      const p = Math.random() < 0.25 && Math.abs(d.x - hx) > 10 ? { x: hx - dir * rnd(4, 7), y: 25 + rnd(-5, 5) } : spot(side, 1 + Math.floor(Math.random() * 4));
+      d.tx = p.x + rnd(-2.5, 2.5); d.ty = Math.max(3, Math.min(47, p.y + rnd(-2.5, 2.5)));
+    });
+  }
+
   // ----- movement + ball flight, every frame (dt already scaled by game speed) -----
   function move(M, dt) {
+    roam(M, dt);
     for (const side of ['us', 'them']) for (const d of M.dots[side]) {
       if (d.mark) { // defender: shade toward the hoop from the man they guard
         const m = M.dots[d.mark.side][d.mark.i], hx = hoopX(d.mark.side);
@@ -94,6 +109,7 @@
   function pass(side, to, steal) {
     let released = false, passer = null, receiver = null, thief = null;
     return {
+      roam: true,
       enter(M) {
         passer = holderDot(M); receiver = M.dots[side][to];
         if (!passer || passer === receiver) { released = true; return; }
@@ -135,6 +151,7 @@
   }
   function moveTo(side, i, target, maxT) { // move one player (usually the ball handler) somewhere
     return {
+      roam: true,
       enter(M) { const d = M.dots[side][i]; d.mark = null; d.tx = target.x; d.ty = target.y; d.speed = RUN * 0.9; },
       done(M, t) { const d = M.dots[side][i]; return dist(d, { x: d.tx, y: d.ty }) < 0.8 || t > (maxT || 2.5); },
       exit(M) { M.dots[side][i].speed = RUN; },
@@ -225,7 +242,7 @@
     const steps = [fetch(side), bringUp(side)];
     const shooter = side === 'us' && ev.who ? idxOf(ev.who) : Math.floor(Math.random() * 5);
     const swing = (finalTo, steal) => {
-      const n = Math.random() < 0.55 ? 1 : 0; // one swing pass or straight into the action
+      const n = ev.quick ? 0 : Math.random() < 0.35 ? 2 : 1; // one or two swing passes before the action; none on a quick shot
       let last = -1;
       for (let k = 0; k < n; k++) { let t; do { t = Math.floor(Math.random() * 5); } while (t === last || t === finalTo); steps.push(pass(side, t)); last = t; }
       steps.push(pass(side, finalTo, steal));

@@ -145,3 +145,14 @@ console.log('Plays and agenda checks passed.');
   }
 }
 console.log('Team management checks passed.');
+
+// plays can be called twice per quarter; Shoot flags one quick trip
+{
+  const r = FC.makeRng(77), g = FC.Sim.create(team(55, r), opp, r);
+  g.allowed = null;
+  for (let k = 0; k < FC.Sim.CALLS_PER_Q; k++) { assert(FC.Sim.call(g, 'iso'), 'call ' + (k + 1)); g.call = null; }
+  assert(!FC.Sim.call(g, 'iso'), 'third call in a quarter is refused');
+  g.ball = 'us'; assert(FC.Sim.quick(g) && !FC.Sim.quick(g), 'one quick shot pending at a time');
+  const ev = FC.Sim.step(g); assert(ev.quick || ev.type === 'injury', 'quick flag reaches the event'); 
+  console.log('Play limit and Shoot checks passed.');
+}

@@ -31,7 +31,7 @@
     M.banners = [{ title: 'Sectional', year: y0, color: bc }, { title: 'Regional', year: y0 + 11, color: bc }, { title: 'Final Four', year: y0 + 17, color: bc }, { title: 'League', year: y0 + 23, color: bc }];
     render();
     overlay(`<h2>Tip-off</h2><p>${esc(s.school)} vs ${esc(o.name)} ${o.home ? '(home crowd is with you)' : '(on the road)'}.</p>
-      <p class="small muted"><kbd>Space</kbd> pause · <kbd>T</kbd> timeout · <kbd>1</kbd>-<kbd>4</kbd> speed · <kbd>S</kbd> skip</p>
+      <p class="small muted"><kbd>Space</kbd> pause · <kbd>T</kbd> timeout · <kbd>Q</kbd> shoot · <kbd>1</kbd>-<kbd>4</kbd> speed · <kbd>S</kbd> skip</p>
       <button class="primary" data-act="mresume" autofocus>Start the Game</button>`);
     FC.Audio.play('whistle');
     M.raf = requestAnimationFrame(frame);
@@ -58,12 +58,13 @@
             <div class="seg" role="group" aria-label="Game speed">${SPEEDS.map((v, i) => `<button data-act="mspeed" data-arg="${v}" aria-pressed="${v === M.speed}" aria-keyshortcuts="${i + 1}">${v}x</button>`).join('')}</div>
             <button data-act="mskip" aria-keyshortcuts="S">Skip</button>
             <button class="primary timeout" data-act="mtimeout" id="b-to" aria-keyshortcuts="T">Timeout <small id="to-left">(3 left)</small></button>
+            <button class="primary" data-act="mshoot" id="b-shoot" aria-keyshortcuts="Q" title="Quick shot on your next trip: fewer turnovers, slightly lower make chance. Shortcut: Q">Shoot</button>
           </div>
         </div>
         <aside class="side side-r" aria-label="Coaching">
           <div id="ov" class="overlay" role="region" aria-label="Coach decision" hidden></div>
-          <section><h2 class="small-h">Call a play <small>(each once per quarter)</small></h2>
-            <div class="plays" id="plays">${Object.entries(FC.Sim.PLAYS).filter(([k]) => !g.allowed || g.allowed.includes(k)).map(([k, p]) => `<button class="small" data-act="mcall" data-arg="${k}" title="${esc(p.tip)}">${p.name}</button>`).join('')}</div></section>
+          <section><h2 class="small-h">Call a play <small>(each twice per quarter)</small></h2>
+            <div class="plays" id="plays">${Object.entries(FC.Sim.PLAYS).filter(([k]) => !g.allowed || g.allowed.includes(k)).map(([k, p]) => `<button class="small" data-act="mcall" data-arg="${k}" title="${esc(p.tip)}">${p.name} <small class="left"></small></button>`).join('')}</div></section>
           <div id="mtactics">${UI.tacticsHtml(g.tactic)}</div>
         </aside>
       </div>
@@ -79,6 +80,7 @@
       if (e.target.matches('input')) return;
       if (e.key === ' ') { e.preventDefault(); M.overlay ? A.mresume() : A.mpause(); }
       else if (e.key === 't' || e.key === 'T') A.mtimeout();
+      else if (e.key === 'q' || e.key === 'Q') A.mshoot();
       else if (e.key === 's' || e.key === 'S') A.mskip();
       else if (['1', '2', '3', '4'].includes(e.key)) A.mspeed(SPEEDS[+e.key - 1]);
     };
@@ -97,12 +99,14 @@
     $('sb-to').textContent = '●'.repeat(g.timeouts) + '○'.repeat(3 - g.timeouts);
     $('sb-to').setAttribute('aria-label', `${g.timeouts} timeouts left`);
     $('to-left').textContent = `(${g.timeouts} left)`; $('b-to').disabled = !g.timeouts || g.done;
+    $('b-shoot').disabled = !!g.quick || g.done; $('b-shoot').setAttribute('aria-pressed', !!g.quick);
     const m = g.mom / 5; $('mom').style.cssText = `left:${m < 0 ? 50 + m * 50 : 50}%;width:${Math.abs(m) * 50}%;background:${m < 0 ? 'var(--blue)' : 'var(--pink)'}`;
     $('oncourt').innerHTML = FC.Sim.onCourt(g).map(x => `<li><b>${x.p.num}</b><span>${esc(x.p.name.split(' ').slice(1).join(' '))} <small>${x.p.pos}</small></span>
       <span class="bar ${x.stam < 45 ? 'low' : ''}" title="Energy"><i style="width:${x.stam}%"></i></span><span>${x.pts} pts</span></li>`).join('');
     document.querySelectorAll('#plays button').forEach(b => {
-      const used = g.called && g.called[b.dataset.arg + g.q];
-      b.disabled = !!used || !!g.call || g.done; b.setAttribute('aria-pressed', g.call === b.dataset.arg);
+      const left = FC.Sim.CALLS_PER_Q - ((g.called && g.called[b.dataset.arg + g.q]) || 0);
+      b.querySelector('.left').textContent = `${left}/${FC.Sim.CALLS_PER_Q}`;
+      b.disabled = left <= 0 || !!g.call || g.done; b.setAttribute('aria-pressed', g.call === b.dataset.arg);
     });
     $('b-pause').textContent = M.paused ? 'Resume' : 'Pause';
   }
@@ -129,6 +133,11 @@
     if (!M || !FC.Sim.call(M.g, k)) return;
     FC.Audio.play('whistle');
     log({ side: 'us', text: `Play call: ${FC.Sim.PLAYS[k].name}.` }); UI.say(`${FC.Sim.PLAYS[k].name} called.`); hud();
+  };
+  A.mshoot = () => {
+    if (!M || !FC.Sim.quick(M.g)) return;
+    FC.Audio.play('whistle');
+    log({ side: 'us', text: 'Coach yells SHOOT: quick shot next trip down.' }); UI.say('Quick shot called.'); hud();
   };
   A.mtimeout = () => {
     if (!M || !FC.Sim.timeout(M.g)) return;

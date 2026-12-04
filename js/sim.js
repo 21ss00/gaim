@@ -56,7 +56,8 @@
     on.forEach(x => x.poss++);
     const P = g.call && PLAYS[g.call].side === 'off' ? PLAYS[g.call] : null;
     if (P) { g.lastPlay = g.call; g.call = null; }
-    let toP = 0.13 + (st.press ? 0.05 : 0) - (mean(on.map(x => x.p.iq)) - g.opp.rating) / 350 + fatigue * 0.08 + (P ? P.to || 0 : 0);
+    const Q = g.quick; g.quick = false; // quick shot: less time to lose it, but a rushed look
+    let toP = (Q ? -0.06 : 0) + 0.13 + (st.press ? 0.05 : 0) - (mean(on.map(x => x.p.iq)) - g.opp.rating) / 350 + fatigue * 0.08 + (P ? P.to || 0 : 0);
     if (st.press && t.tempo === 'slow') toP -= 0.05;
     if (r.chance(clamp(toP, 0.05, 0.3))) {
       const who = weighted(r, on, x => 100 - x.p.iq);
@@ -69,7 +70,7 @@
     const s = shooter.p;
     const three = P && P.three != null ? P.three : r.chance(clamp({ G: 0.42, F: 0.3, C: 0.08 }[s.pos] + { outside: 0.15, inside: -0.15, balanced: 0 }[t.focus], 0.02, 0.7));
     let make = three ? 0.34 + (s.shoot - oppDef) / 170 : 0.49 + ((s.shoot + s.ath) / 2 - oppDef) / 150;
-    make += ourEdge(g) - (100 - shooter.stam) / 450 + (P ? P.make || 0 : 0) + (P && P.vs && P.vs.includes(g.opp.style) ? 0.04 : 0);
+    make += (Q ? -0.03 : 0) + ourEdge(g) - (100 - shooter.stam) / 450 + (P ? P.make || 0 : 0) + (P && P.vs && P.vs.includes(g.opp.style) ? 0.04 : 0);
     if (s.trait === 'clutch' && g.q >= 4 && Math.abs(g.us - g.them) <= 6) make += 0.06;
     if (s.trait === 'hothead' && g.them > g.us + 5) make += 0.03;
     if (s.trait === 'showboat') make += g.home ? 0.03 : -0.02;
@@ -185,14 +186,17 @@
     const inj = g.rng.chance(0.5) ? injure(g) : null;
     if (inj) return inj;
     g.possLeft--;
+    const quick = g.ball === 'us' && g.quick;
     const ev = g.ball === 'us' ? ourPoss(g) : theirPoss(g);
+    if (quick) ev.quick = true;
     g.ball = g.ball === 'us' ? 'them' : 'us';
     tire(g);
     if (g.possLeft % 6 === 0) ev.subs = autoSub(g, 58);
     return ev;
   }
 
-  // Called plays: each one once per quarter, applies to the next possession it fits.
+  // Called plays: each one twice per quarter, applies to the next possession it fits.
+  const CALLS_PER_Q = 2;
   const byBig = { C: 2, F: 1, G: 0 };
   const best = (on, f) => on.slice().sort((a, b) => f(b) - f(a))[0];
   // side: off plays apply to our next possession, def plays to theirs. Numbers are changes to
@@ -214,9 +218,12 @@
 
   function call(g, kind) {
     const used = g.called || (g.called = {});
-    if (g.done || !PLAYS[kind] || used[kind + g.q] || g.call || (g.allowed && !g.allowed.includes(kind))) return false;
-    used[kind + g.q] = true; g.call = kind; return true;
+    if (g.done || !PLAYS[kind] || (used[kind + g.q] || 0) >= CALLS_PER_Q || g.call || (g.allowed && !g.allowed.includes(kind))) return false;
+    used[kind + g.q] = (used[kind + g.q] || 0) + 1; g.call = kind; return true;
   }
+
+  // Shoot button: our next trip is a quick shot (no swing passes).
+  function quick(g) { if (g.done || g.quick) return false; g.quick = true; return true; }
 
   function timeout(g) {
     if (g.done || g.timeouts <= 0) return false;
@@ -252,5 +259,5 @@
 
   function simToEnd(g) { let e, n = 0; while ((e = step(g)) && n++ < 2000) { /* fast-forward */ } return finish(g); }
 
-  FC.Sim = { PLAYS, call, create, step, timeout, speech, finish, simToEnd, counters, onCourt, TEMPO, DEPTH };
+  FC.Sim = { PLAYS, CALLS_PER_Q, call, quick, create, step, timeout, speech, finish, simToEnd, counters, onCourt, TEMPO, DEPTH };
 })(globalThis.FC);
