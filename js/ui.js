@@ -127,6 +127,7 @@
         <li><b>Team</b>: rename the school and mascot, switch uniforms, and pick your court floor and paint.</li></ul>
       <h3>Counters</h3><p>Every opponent has a style. Scout them to learn it. The right tactic gives you a real edge:</p>
       <table class="mini"><tbody>${Object.values(FC.STYLES).filter(x => x.weakTo).map(x => `<tr><th>${x.label}</th><td>${esc(x.tip)}</td></tr>`).join('')}</tbody></table>
+      <h3>Reading the game</h3><p>Their defense matters too: <b>Inside</b> focus beats man-to-man, <b>Outside</b> beats a zone, a <b>Slow</b> tempo beats a press. The other coach isn’t standing still either. If your plan is working, they switch to a Plan B at a quarter break (the Scouting read flashes). Watch their pace, their defense and where their shots come from, then adjust. A coach who keeps adjusting wins far more often than one who sets tactics once.</p>
       <h3>During games</h3><ul>
         <li>Change tempo, defense, offensive focus and rotation any time. They apply on the next possession.</li>
         <li><b>Call a play</b> from your game plan, each twice per quarter.</li>

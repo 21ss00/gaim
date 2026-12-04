@@ -34,11 +34,33 @@ const strong = winRate(65, { name: 'X', rating: 52, style: 'balanced' }, 200);
 console.log('strong vs weak', strong);
 assert(strong.rate > 0.85);
 
-// 4. Countering the opponent's style matters.
+// 4. Countering the opponent's style matters, and the other coach adapts, so you have to keep watching.
+// A coach who only uses what the Scouting read panel shows (pace, their defense, their shot mix).
+function readCoach(g) {
+  const r = FC.Sim.reads(g), t = g.tactic;
+  t.focus = r.defense === 'Man-to-man' ? 'inside' : r.defense === 'Zone' ? 'outside' : 'balanced';
+  t.tempo = r.defense === 'Full-court press' ? 'slow' : r.pace === 'Walking it up' ? 'fast' : 'balanced';
+  t.defense = r.pace === 'Pushing it' && r.defense !== 'Full-court press' ? 'press'
+    : r.trips >= 4 && r.threes >= r.trips * 0.45 ? 'man' : r.trips >= 4 && r.inside >= r.trips * 0.6 ? 'zone' : 'man';
+}
+function coached(g, coach) { let e, n = 0; coach(g); while ((e = FC.Sim.step(g)) && n++ < 2000) if (n % 4 === 0 || e.type === 'quarter') coach(g); return FC.Sim.finish(g); }
+function winRateCoach(ours, opp, n, coach) {
+  const rng = FC.makeRng(11); let w = 0;
+  for (let i = 0; i < n; i++) { const g = FC.Sim.create(team(ours, rng), opp, rng); if (coached(g, coach).win) w++; }
+  return w / n;
+}
 const opp = { name: 'X', rating: 58, style: 'run' };
-const base = winRate(56, opp, 400), ctr = winRate(56, opp, 400, t => { t.tactic.defense = 'press'; });
-console.log('vs run&gun: man', base.rate, 'press (counter)', ctr.rate);
-assert(ctr.rate > base.rate + 0.05);
+const passive = winRateCoach(56, opp, 400, () => {});
+const setOnce = winRateCoach(56, opp, 400, g => { if (!g.set) { g.tactic.defense = 'press'; g.set = true; } });
+const adaptive = winRateCoach(56, opp, 400, readCoach);
+console.log('vs run&gun (58 vs our 56): passive', passive, 'counter set once', setOnce, 'reads and adapts', adaptive);
+assert(setOnce > passive, 'the pregame counter still helps');
+assert(adaptive > setOnce + 0.1 && adaptive > passive + 0.2, 'watching the reads and adapting should beat standing pat');
+for (const style of Object.keys(FC.STYLES)) {
+  const o = { name: 'X', rating: 56, style }, pas = winRateCoach(56, o, 200, () => {}), ad = winRateCoach(56, o, 200, readCoach);
+  console.log(`  ${style}: passive ${pas.toFixed(2)}, adaptive ${ad.toFixed(2)}`);
+  assert(ad > pas, style + ': adapting should help against every style');
+}
 
 // 5. Practice grows players toward potential and grades/eligibility respond.
 const s = S.newState({ seed: 1 });
@@ -47,7 +69,7 @@ for (let i = 0; i < 6; i++) S.practice(s);
 assert(s.roster.map(FC.ovr).reduce((a, b) => a + b) > before, 'practice should improve players');
 const p = s.roster[0]; p.gpa = 1.9; assert(!FC.eligible(p)); p.gpa = 2.5; assert(FC.eligible(p));
 
-// 6b. A coach who scouts and counters each opponent should do clearly better than a passive one.
+// 6b. A coach who scouts, counters and keeps adjusting in-game should do clearly better than a passive one.
 function playSeason(seed, smart) {
   const st = S.newState({ seed, difficulty: 'varsity' });
   const pros = smart ? st.prospects.slice().sort((a, b) => b.potential - a.potential) : st.prospects.slice();
@@ -64,14 +86,14 @@ function playSeason(seed, smart) {
       st.tactic = { tempo: w === 'slow' ? 'slow' : w === 'fast' ? 'fast' : 'balanced', defense: ['press', 'zone', 'man'].includes(w) ? w : 'man', focus: 'balanced', depth: 'normal' };
     }
     const g = S.withRng(st, r => FC.Sim.create({ players: st.roster.filter(FC.eligible), starters: S.validStarters(st), tactic: st.tactic, home: o.home, morale: st.morale }, o, r));
-    S.applyResult(st, FC.Sim.simToEnd(g), o);
+    S.applyResult(st, smart ? coached(g, readCoach) : FC.Sim.simToEnd(g), o);
   }
   return st.ending;
 }
 const smartEnds = {};
 for (let seed = 1; seed <= 60; seed++) { const e = playSeason(seed, true); smartEnds[e] = (smartEnds[e] || 0) + 1; }
 console.log('endings over 60 seasons with a strategic coach:', smartEnds);
-assert((smartEnds.champion || 0) >= 3, 'strategy should make a title reachable');
+assert((smartEnds.champion || 0) >= 6 && (smartEnds.missed || 0) <= 5, 'an adapting coach should contend most seasons');
 
 // 6. Full seasons auto-play to an ending without crashing; several different endings occur.
 const endings = {};

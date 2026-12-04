@@ -13,8 +13,15 @@
       (w === 'man' && t.defense === 'man') || (w === 'slow' && t.tempo === 'slow') || (w === 'fast' && t.tempo === 'fast');
   }
 
+  // Your offensive focus against their defense: +1 beats it, -1 plays into it, 0 neutral.
+  function offCounter(t, def) {
+    if ((def === 'man' && t.focus === 'inside') || (def === 'zone' && t.focus === 'outside') || (def === 'press' && t.tempo === 'slow')) return 1;
+    if ((def === 'man' && t.focus === 'outside') || (def === 'zone' && t.focus === 'inside') || (def === 'press' && t.tempo === 'fast')) return -1;
+    return 0;
+  }
+
   // Possessions per quarter for BOTH teams, kept even so each side gets the same count.
-  const quarterPoss = g => 2 * Math.round((TEMPO[g.tactic.tempo] + FC.STYLES[g.opp.style].tempo) / 8);
+  const quarterPoss = g => 2 * Math.round((TEMPO[g.tactic.tempo] + FC.STYLES[g.style].tempo) / 8);
 
   function create(team, opp, rng) {
     const roster = team.players.map(p => ({ p, stam: p.energy, pts: 0, poss: 0, on: false, out: false }));
@@ -28,6 +35,7 @@
       featured: team.featured || null, starters: roster.filter(r => r.on).map(r => r.p.id),
       oppNums: [3, 5, 11, 14, 21, 23, 24, 32, 33, 44].sort(() => rng() - 0.5).slice(0, 8),
       quarters: [[0, 0]], injuries: [], ball: rng.chance(0.5) ? 'us' : 'them', tech: 0,
+      style: opp.style, oppDef: FC.STYLES[opp.style].def, switches: 0, trips: [],
     };
     g.possLeft = quarterPoss(g);
     return g;
@@ -46,19 +54,20 @@
   // Shared modifiers on our shooting: momentum, morale, crowd, a correct counter, halftime boost.
   function ourEdge(g) {
     return g.mom * 0.006 + (g.morale - 60) / 600 + (g.home ? 0.01 : -0.005) +
-      (counters(g.tactic, g.opp.style) ? 0.03 : 0) + g.boost;
+      (counters(g.tactic, g.style) ? 0.03 : 0) + g.boost;
   }
 
   function ourPoss(g) {
-    const on = onCourt(g), r = g.rng, t = g.tactic, st = FC.STYLES[g.opp.style];
-    const oppDef = g.opp.rating + (st.press ? 2 : 0);
+    const on = onCourt(g), r = g.rng, t = g.tactic, st = FC.STYLES[g.style];
+    const pressing = g.oppDef === 'press', oc = offCounter(t, g.oppDef);
+    const oppDef = g.opp.rating + (pressing ? 2 : 0);
     const fatigue = mean(on.map(x => 100 - x.stam)) / 100;
     on.forEach(x => x.poss++);
     const P = g.call && PLAYS[g.call].side === 'off' ? PLAYS[g.call] : null;
     if (P) { g.lastPlay = g.call; g.call = null; }
     const Q = g.quick; g.quick = false; // quick shot: less time to lose it, but a rushed look
-    let toP = (Q ? -0.06 : 0) + 0.13 + (st.press ? 0.05 : 0) - (mean(on.map(x => x.p.iq)) - g.opp.rating) / 350 + fatigue * 0.08 + (P ? P.to || 0 : 0);
-    if (st.press && t.tempo === 'slow') toP -= 0.05;
+    let toP = (Q ? -0.06 : 0) + 0.13 + (pressing ? 0.05 : 0) - (mean(on.map(x => x.p.iq)) - g.opp.rating) / 350 + fatigue * 0.08 + (P ? P.to || 0 : 0);
+    if (pressing && t.tempo === 'slow') toP -= 0.05;
     if (r.chance(clamp(toP, 0.05, 0.3))) {
       const who = weighted(r, on, x => 100 - x.p.iq);
       setMom(g, -0.5);
@@ -70,7 +79,7 @@
     const s = shooter.p;
     const three = P && P.three != null ? P.three : r.chance(clamp({ G: 0.42, F: 0.3, C: 0.08 }[s.pos] + { outside: 0.15, inside: -0.15, balanced: 0 }[t.focus], 0.02, 0.7));
     let make = three ? 0.34 + (s.shoot - oppDef) / 170 : 0.49 + ((s.shoot + s.ath) / 2 - oppDef) / 150;
-    make += (Q ? -0.03 : 0) + ourEdge(g) - (100 - shooter.stam) / 450 + (P ? P.make || 0 : 0) + (P && P.vs && P.vs.includes(g.opp.style) ? 0.04 : 0);
+    make += (oc > 0 ? 0.04 : oc < 0 ? -0.025 : 0) + (Q ? -0.03 : 0) + ourEdge(g) - (100 - shooter.stam) / 450 + (P ? P.make || 0 : 0) + (P && P.vs && P.vs.includes(g.style) ? 0.04 : 0);
     if (s.trait === 'clutch' && g.q >= 4 && Math.abs(g.us - g.them) <= 6) make += 0.06;
     if (s.trait === 'hothead' && g.them > g.us + 5) make += 0.03;
     if (s.trait === 'showboat') make += g.home ? 0.03 : -0.02;
@@ -97,10 +106,10 @@
   }
 
   function theirPoss(g) {
-    const on = onCourt(g), r = g.rng, t = g.tactic, st = FC.STYLES[g.opp.style], d = t.defense;
+    const on = onCourt(g), r = g.rng, t = g.tactic, st = FC.STYLES[g.style], d = t.defense;
     const fatigue = mean(on.map(x => 100 - x.stam)) / 100;
     const teamDef = mean(on.map(x => x.p.def * 0.65 + x.p.ath * 0.2 + x.p.iq * 0.15)) - fatigue * 8;
-    const ctr = counters(t, g.opp.style) ? 0.03 : 0;
+    const ctr = counters(t, g.style) ? 0.03 : 0;
     const edge = -g.mom * 0.006 + (g.home ? -0.01 : 0.005) - ctr - g.boost;
     on.forEach(x => x.poss++);
     const D = g.call && PLAYS[g.call].side === 'def' ? PLAYS[g.call] : null;
@@ -178,10 +187,11 @@
       if (g.q >= 4 && g.us !== g.them) { g.done = true; return { type: 'final', text: 'Final buzzer.' }; }
       const ended = g.q++;
       g.quarters.push([0, 0]);
+      const adj = ended <= 3 ? adapt(g) : '';
       g.possLeft = g.q > 4 ? 2 * Math.round(quarterPoss(g) * 0.21) : quarterPoss(g); // OT ~ 4 min
       for (const x of g.roster) if (!x.on && !x.out) x.stam = Math.min(100, x.stam + (ended === 2 ? 15 : 6));
       autoSub(g, 85);
-      return { type: 'quarter', ended, ot: g.q > 4, text: ended >= 4 ? 'Tied! Overtime.' : ended === 2 ? 'Halftime.' : `End of Q${ended}.` };
+      return { type: 'quarter', ended, ot: g.q > 4, text: (ended >= 4 ? 'Tied! Overtime.' : ended === 2 ? 'Halftime.' : `End of Q${ended}.`) + adj, adjusted: !!adj };
     }
     const inj = g.rng.chance(0.5) ? injure(g) : null;
     if (inj) return inj;
@@ -189,6 +199,7 @@
     const quick = g.ball === 'us' && g.quick;
     const ev = g.ball === 'us' ? ourPoss(g) : theirPoss(g);
     if (quick) ev.quick = true;
+    g.trips.push({ side: ev.side, type: ev.type, inside: ev.type === '2' && !/jumper/.test(ev.text) }); if (g.trips.length > 40) g.trips.shift();
     g.ball = g.ball === 'us' ? 'them' : 'us';
     tire(g);
     if (g.possLeft % 6 === 0) ev.subs = autoSub(g, 58);
@@ -222,6 +233,26 @@
     used[kind + g.q] = (used[kind + g.q] || 0) + 1; g.call = kind; return true;
   }
 
+  // The other coach watches too. At a quarter break, if your plan is beating theirs (or they're down big),
+  // they go to Plan B: a new offensive style and the defense that comes with it. No dice involved.
+  function adapt(g) {
+    const beaten = counters(g.tactic, g.style) || offCounter(g.tactic, g.oppDef) > 0;
+    if (g.switches >= 2 || !(beaten && g.them <= g.us + 4) && g.them > g.us - 10) return '';
+    g.style = FC.STYLES[g.style].alt; g.oppDef = FC.STYLES[g.style].def; g.switches++;
+    return ` ${g.opp.name}'s coach is changing things up.`;
+  }
+
+  // What you can see from the bench over their last 10 trips and yours. Facts only, no verdict on your plan.
+  function reads(g) {
+    const them = g.trips.filter(x => x.side === 'them').slice(-10), us = g.trips.filter(x => x.side === 'us').slice(-10);
+    const tempo = FC.STYLES[g.style].tempo;
+    return {
+      trips: them.length, threes: them.filter(x => x.type === '3').length, inside: them.filter(x => x.inside).length,
+      theirTO: them.filter(x => x.type === 'to').length, ourTO: us.filter(x => x.type === 'to').length, ourTrips: us.length,
+      pace: tempo >= 68 ? 'Pushing it' : tempo <= 56 ? 'Walking it up' : 'Normal', defense: FC.DEFENSES[g.oppDef],
+    };
+  }
+
   // Shoot button: our next trip is a quick shot (no swing passes).
   function quick(g) { if (g.done || g.quick) return false; g.quick = true; return true; }
 
@@ -247,7 +278,7 @@
       return 'Everyone catches their breath. Legs feel fresh.';
     }
     // the player only gets the scouting hint, never a verdict on whether the plan counters it
-    g.boost += (counters(g.tactic, g.opp.style) ? 0.02 : 0.008) * leaders; return 'Good whiteboard talk. The team takes the adjustments to the floor.';
+    g.boost += (counters(g.tactic, g.style) ? 0.02 : 0.008) * leaders; return 'Good whiteboard talk. The team takes the adjustments to the floor.';
   }
 
   function finish(g) {
@@ -259,5 +290,5 @@
 
   function simToEnd(g) { let e, n = 0; while ((e = step(g)) && n++ < 2000) { /* fast-forward */ } return finish(g); }
 
-  FC.Sim = { PLAYS, CALLS_PER_Q, call, quick, create, step, timeout, speech, finish, simToEnd, counters, onCourt, TEMPO, DEPTH };
+  FC.Sim = { PLAYS, CALLS_PER_Q, call, quick, reads, offCounter, adapt, create, step, timeout, speech, finish, simToEnd, counters, onCourt, TEMPO, DEPTH };
 })(globalThis.FC);

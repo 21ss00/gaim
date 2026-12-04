@@ -80,7 +80,9 @@
       <div class="grid2">
         <section class="board next span-7" style="--opp:${o.color}"><h2>Scouting report</h2>
           ${sc ? `<p>Style: <b>${st.label}</b> · Strength <b>${o.rating}</b> (your starters: ${Math.round(FC.mean(starters.map(id => FC.ovr(S.byId(s, id)))))})</p>
-            <p class="tip">${esc(st.tip)}</p>`
+            <p class="tip">${esc(st.tip)}</p>
+            <p>They defend with a <b>${FC.DEFENSES[st.def].toLowerCase()}</b>. Inside scoring beats man-to-man, outside shooting beats a zone, a slow tempo beats a press.</p>
+            <p class="small muted">Their coach adjusts at quarter breaks if your plan is working. Watch the Scouting read during the game and adjust back.</p>`
             : `<p>You don’t know how they play. A report reveals their style, strength and how to beat them.</p>
             <button data-act="scoutopp" ${s.budget < S.reportCost(s) ? 'disabled' : ''}> Buy report · ${money(S.reportCost(s))}</button>`}
           ${s.flags.oppBoost ? '<p class="warn-text small">They’re extra motivated after the trash talk.</p>' : ''}

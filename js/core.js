@@ -86,14 +86,17 @@ globalThis.FC = globalThis.FC || {};
   }
 
   // weakTo = the tactic that counters this style. Shown only after you scout.
+  // def = the defense they play (your offensive focus beats it: inside vs man, outside vs zone, slow tempo vs press).
+  // alt = their Plan B: the style they switch to at a quarter break when they're being countered or falling behind.
   const STYLES = {
-    balanced: { label: 'Balanced', tempo: 62, three: 0.33, weakTo: null, tip: 'No obvious weakness. Play your best lineup.' },
-    run: { label: 'Run & Gun', tempo: 72, three: 0.36, toMod: 0.03, weakTo: 'press', tip: 'Fast and careless with the ball. A full-court press forces turnovers.' },
-    bigs: { label: 'Big Lineup', tempo: 58, three: 0.18, weakTo: 'zone', tip: 'They pound it inside. A zone defense clogs the paint.' },
-    shooters: { label: 'Sharpshooters', tempo: 62, three: 0.48, weakTo: 'man', tip: 'They live behind the arc. Man-to-man contests every shot. Avoid zone.' },
-    press: { label: 'Pressure D', tempo: 68, three: 0.3, press: true, weakTo: 'slow', tip: 'They press all game. Slow the tempo and protect the ball.' },
-    grind: { label: 'Grind-It-Out', tempo: 54, three: 0.28, weakTo: 'fast', tip: 'Slow and physical. Push the tempo and wear them down.' },
+    balanced: { label: 'Balanced', tempo: 62, three: 0.33, weakTo: null, def: 'man', alt: 'shooters', tip: 'No obvious weakness. Play your best lineup.' },
+    run: { label: 'Run & Gun', tempo: 72, three: 0.36, toMod: 0.03, weakTo: 'press', def: 'man', alt: 'shooters', tip: 'Fast and careless with the ball. A full-court press forces turnovers.' },
+    bigs: { label: 'Big Lineup', tempo: 58, three: 0.18, weakTo: 'zone', def: 'zone', alt: 'grind', tip: 'They pound it inside. A zone defense clogs the paint.' },
+    shooters: { label: 'Sharpshooters', tempo: 62, three: 0.48, weakTo: 'man', def: 'man', alt: 'bigs', tip: 'They live behind the arc. Man-to-man contests every shot. Avoid zone.' },
+    press: { label: 'Pressure D', tempo: 68, three: 0.3, weakTo: 'slow', def: 'press', alt: 'run', tip: 'They press all game. Slow the tempo and protect the ball.' },
+    grind: { label: 'Grind-It-Out', tempo: 54, three: 0.28, weakTo: 'fast', def: 'zone', alt: 'bigs', tip: 'Slow and physical. Push the tempo and wear them down.' },
   };
+  const DEFENSES = { man: 'Man-to-man', zone: 'Zone', press: 'Full-court press' };
 
   // All schools are fictional.
   const LEAGUE = [
@@ -157,6 +160,6 @@ globalThis.FC = globalThis.FC || {};
 
   Object.assign(FC, {
     makeRng, clamp, mean, weighted, shuffle, NAMES, TRAITS, POS, YEARS, ovr, eligible, makePlayer,
-    STYLES, LEAGUE, PLAYOFF, DIFFICULTY, TEAM_COLORS, uniformFor, PRACTICE, PRACTICE_BLOCKS, FACILITIES,
+    STYLES, DEFENSES, LEAGUE, PLAYOFF, DIFFICULTY, TEAM_COLORS, uniformFor, PRACTICE, PRACTICE_BLOCKS, FACILITIES,
   });
 })(globalThis.FC);

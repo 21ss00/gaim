@@ -307,6 +307,11 @@ th { text-align: left; font-weight: 400; }
 .oncourt li { display: grid; grid-template-columns: 2.2em 1fr auto auto; gap: var(--s2); align-items: center; padding: var(--s1) 0; border-bottom: 2px solid var(--deep); font-size: var(--fs-sm); }
 .oncourt li b { font: var(--px-s) var(--f-pixel); color: var(--gold); }
 .oncourt .bar { width: 36px; } .oncourt li > :last-child { white-space: nowrap; }
+.reads { margin: 0; display: grid; gap: 2px; }
+.reads div { display: flex; justify-content: space-between; gap: var(--s2); padding: var(--s1) 0; border-bottom: 2px solid var(--deep); font-size: var(--fs-sm); }
+.reads dt { color: var(--muted); } .reads dd { margin: 0; font-weight: 600; text-align: right; }
+.reads.flash { animation: readflash 0.5s steps(1) 6; }
+@keyframes readflash { 50% { background: var(--gold); color: var(--outline); } }
 .pbp { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow-y: auto; }
 .pbp li { padding: var(--s1) 0; border-bottom: 2px solid var(--deep); font-size: var(--fs-sm); }
 .pbp li small { color: var(--muted); font: var(--px-s) var(--f-pixel); }

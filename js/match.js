@@ -49,6 +49,7 @@
       <div class="match-grid">
         <aside class="side side-l" aria-label="Your team">
           <section><h2 class="small-h">On the floor</h2><ul class="oncourt" id="oncourt"></ul></section>
+          <section><h2 class="small-h">Scouting read <small>(their last 10 trips)</small></h2><dl class="reads" id="reads" aria-live="off"></dl></section>
           <section><h2 class="small-h">Play-by-play</h2><ol class="pbp" id="pbp" aria-label="Play by play"></ol></section>
         </aside>
         <div class="center">
@@ -89,6 +90,12 @@
   }
 
   // ----- HUD updates (no full re-render during play) -----
+  function readsHtml(g) {
+    const r = FC.Sim.reads(g), row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    return row('Their defense', r.defense) + row('Their pace', r.pace) +
+      row('Their shots', r.trips ? `${r.threes} threes, ${r.inside} inside` : 'Not yet') +
+      row('Turnovers', r.trips ? `they ${r.theirTO}, you ${r.ourTO}` : 'Not yet');
+  }
   function hud() {
     const g = M.g, $ = id => document.getElementById(id);
     if (!$('sb-us')) return;
@@ -101,6 +108,7 @@
     $('to-left').textContent = `(${g.timeouts} left)`; $('b-to').disabled = !g.timeouts || g.done;
     $('b-shoot').disabled = !!g.quick || g.done; $('b-shoot').setAttribute('aria-pressed', !!g.quick);
     const m = g.mom / 5; $('mom').style.cssText = `left:${m < 0 ? 50 + m * 50 : 50}%;width:${Math.abs(m) * 50}%;background:${m < 0 ? 'var(--blue)' : 'var(--pink)'}`;
+    $('reads').innerHTML = readsHtml(g);
     $('oncourt').innerHTML = FC.Sim.onCourt(g).map(x => `<li><b>${x.p.num}</b><span>${esc(x.p.name.split(' ').slice(1).join(' '))} <small>${x.p.pos}</small></span>
       <span class="bar ${x.stam < 45 ? 'low' : ''}" title="Energy"><i style="width:${x.stam}%"></i></span><span>${x.pts} pts</span></li>`).join('');
     document.querySelectorAll('#plays button').forEach(b => {
@@ -178,6 +186,7 @@
       FC.Audio.play('buzzer'); M.qTotal = g.possLeft; M.shown = [g.us, g.them];
       log({ side: 'sys', q: ev.ended, text: `${ev.text} ${UI.s.school} ${g.us}, ${M.o.name} ${g.them}.` });
       UI.say(`${ev.text} ${UI.s.school} ${g.us}, ${M.o.name} ${g.them}.`);
+      if (ev.adjusted) { const el = document.getElementById('reads'); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
       if (ev.ended === 2) {
         g.halftimePending = true;
         const lead = g.us - g.them;
